@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הדרך ל־10 ק״מ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff5532">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="10 ק״מ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f3,#14100e);--card:light-dark(#ffffff,#1f1916);--ink:light-dark(#1d1612,#f4ede7);--mute:light-dark(#6e6058,#b4a79d);--line:light-dark(#efe2d8,#342a24);--coral:#ff5532;--coral2:light-dark(#ffe1d7,#4a2318);--blue:light-dark(#1b55d1,#7aa2ff);--blue2:light-dark(#dfe8ff,#1c2747);--ok:light-dark(#0f7a43,#5fd39a);--warn:light-dark(#b45309,#f6b26b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--coral2);color:var(--ink);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);width:100%}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}h3{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--coral);color:#fff;padding:18px 16px 22px}
+.top .in{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0;font-weight:900;flex:1}
+.top .gear{background:rgba(255,255,255,.18);color:#fff;font-size:20px;padding:0;width:44px}
+.top .sub{width:100%;display:flex;gap:18px;flex-wrap:wrap;font-weight:500;opacity:.95}
+.top .sub b{font-size:22px;font-weight:900}
+.sync{font-size:13px;opacity:.85;width:100%}
+</style>
+<header class="top">
+  <div class="in">
+    <h1>הדרך ל־10 ק״מ</h1>
+    <button class="gear" data-act="settings" aria-label="הגדרות">⚙</button>
+    <div class="sub">
+      <span><b id="h-days">–</b> ימים למירוץ</span>
+      <span><b id="h-w">–</b> ק״ג עכשיו</span>
+      <span><b id="h-lost">–</b> ק״ג ירדו</span>
+    </div>
+    <div class="sync" id="sync">טוען את הנתונים שלך…</div>
+  </div>
+</header>
+
+<style>
+main{max-width:900px;margin:auto;padding:16px}
+section[data-tab]{display:none}section[data-tab].on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.t-cf{background:#ffe1c2;color:#7a3a00}.t-easy{background:#d7f5e3;color:#0b5a33}.t-long{background:#d3eef0;color:#0b5258}.t-int{background:#ffd8d8;color:#8a1515}.t-tempo{background:#f6d9f3;color:#7a1771}.t-race{background:#fff0a8;color:#6b5400}.t-walk{background:#dfe8ff;color:#1b3f9a}.t-rest,.t-other{background:#ece6e1;color:#4f4540}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--coral);border-radius:99px}
+.bar.b>i{background:var(--blue)}
+.big{font-size:34px;font-weight:900;line-height:1}
+.ctr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;text-align:center}
+.ctr button{padding:0;font-size:22px}
+.ctr b{font-size:22px}
+.primary{background:var(--coral);color:#fff}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.ring{width:120px;height:120px;flex:none}
+.tip{border-inline-start:4px solid var(--blue);padding-inline-start:12px}
+</style>
+<main>
+<section data-tab="today" id="v-today"></section>
+<section data-tab="log" id="v-log"></section>
+<section data-tab="train" id="v-train"></section>
+<section data-tab="progress" id="v-progress"></section>
+<section data-tab="menu" id="v-menu"></section>
+</main>
+
+<style>
+nav.tabs{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:700;padding:4px 0;border-radius:12px;min-height:48px;justify-content:center}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--coral);background:var(--coral2)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;bottom:96px;inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<nav class="tabs" aria-label="ניווט">
+  <a href="#today" data-nav="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>היום</a>
+  <a href="#log" data-nav="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>יומן</a>
+  <a href="#train" data-nav="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 3v3M6 11l3-3h4l2 4 3 1"/></svg>אימונים</a>
+  <a href="#progress" data-nav="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>התקדמות</a>
+  <a href="#menu" data-nav="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10"/></svg>תפריט</a>
+</nav>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="f-garmin" accept=".csv,text/csv" hidden>
+<input type="file" id="f-backup" accept=".json,application/json" hidden>
+
+<script>
+{
+/* ---------- נתונים קבועים ---------- */
+const DEF={age:40,height:175,startW:90,goalW:78,raceDate:'2027-02-27',goalDate:'2027-12-20',water:3000};
+const START='2026-12-20';
+const TYPES={cf:'קרוספיט',easy:'ריצה קלה',long:'ריצה ארוכה',int:'אינטרוולים',tempo:'טמפו',race:'מירוץ',walk:'הליכה',rest:'מנוחה',other:'אחר'};
+const RUN=new Set(['easy','long','int','tempo','race']);
+const PLAN=[
+['2026-12-22','cf','קרוספיט – חוזרים בהדרגה, בלי שיאים בשבוע הראשון'],
+['2026-12-23','easy','ריצה קלה 25 דק׳: 5×(4 דק׳ ריצה + 1 דק׳ הליכה)',3],
+['2026-12-25','cf','קרוספיט'],
+['2026-12-26','long','ריצה קלה 4 ק״מ בקצב שיחה',4],
+['2026-12-29','cf','קרוספיט'],
+['2026-12-30','easy','ריצה קלה 30 דק׳ ברצף',4.5],
+['2027-01-01','cf','קרוספיט – רגליים בעומס בינוני (מחר ריצה ארוכה)'],
+['2027-01-02','long','ריצה קלה 5 ק״מ',5],
+['2027-01-05','cf','קרוספיט'],
+['2027-01-06','easy','ריצה קלה 30 דק׳ + 6 האצות של 20 שנ׳',5],
+['2027-01-08','cf','קרוספיט – רגליים בעומס בינוני'],
+['2027-01-09','long','ריצה קלה 6 ק״מ',6],
+['2027-01-12','cf','קרוספיט – שבוע התאוששות, עצימות בינונית'],
+['2027-01-13','easy','ריצה קלה 25 דק׳',4],
+['2027-01-15','cf','קרוספיט – עצימות בינונית'],
+['2027-01-16','long','ריצה קלה 5 ק״מ – שבוע התאוששות',5],
+['2027-01-19','cf','קרוספיט'],
+['2027-01-20','int','אינטרוולים: חימום 10 דק׳, 6×400 מ׳ מהר (90 שנ׳ הליכה ביניהם), שחרור 10 דק׳',6],
+['2027-01-22','cf','קרוספיט – רגליים בעומס בינוני'],
+['2027-01-23','long','ריצה קלה 7 ק״מ',7],
+['2027-01-26','cf','קרוספיט'],
+['2027-01-27','tempo','טמפו: חימום 10 דק׳, 3×6 דק׳ בקצב "נוח-קשה" (2 דק׳ קל ביניהם), שחרור',7],
+['2027-01-29','cf','קרוספיט – רגליים בעומס בינוני'],
+['2027-01-30','long','ריצה קלה 8 ק״מ',8],
+['2027-02-02','cf','קרוספיט'],
+['2027-02-03','int','אינטרוולים: חימום, 5×800 מ׳ (2 דק׳ קל ביניהם), שחרור',7],
+['2027-02-05','cf','קרוספיט – רגליים בעומס בינוני'],
+['2027-02-06','long','ריצה קלה 9 ק״מ',9],
+['2027-02-09','cf','קרוספיט'],
+['2027-02-10','tempo','טמפו: חימום, 2×12 דק׳ בקצב המירוץ (3 דק׳ קל ביניהם), שחרור',7.5],
+['2027-02-12','cf','קרוספיט – רגליים בעומס בינוני'],
+['2027-02-13','long','ריצה קלה 10 ק״מ – חזרה גנרלית על המרחק',10],
+['2027-02-16','cf','קרוספיט – בלי שיאים ובלי רגליים כבדות'],
+['2027-02-17','tempo','קצב מירוץ: חימום, 4×1 ק״מ בקצב היעד (2 דק׳ קל ביניהם), שחרור',7],
+['2027-02-19','cf','קרוספיט קליל'],
+['2027-02-20','long','ריצה 8 ק״מ: 6 קל + 2 אחרונים בקצב מירוץ',8],
+['2027-02-23','cf','קרוספיט קליל – טכניקה ותנועתיות בלבד'],
+['2027-02-24','easy','ריצה קלה 20 דק׳ + 4 האצות',3.5],
+['2027-02-26','rest','מנוחה – בלי קרוספיט. שינה טובה ופחמימות בארוחת הערב'],
+['2027-02-27','race','יום המירוץ – 10 ק״מ 🏁',10]
+].map(([date,type,title,km])=>({id:'p'+date,date,type,title,km:km||0,plan:true}));
+const WEEKS=[['חזרה לריצה',7],['בנייה',9.5],['בנייה',11],['התאוששות',9],['בנייה + מהירות',13],['בנייה + מהירות',15],['שיא',16],['שיא',17.5],['חידוד',15],['שבוע המירוץ',13.5]];
+const MEALS=['בוקר','צהריים','ערב','נשנושים'];
+const MENU=[
+ {g:'ארוחת בוקר',meal:'בוקר',o:[['ביצים, 2 פרוסות לחם מלא, קוטג׳ 5% וירקות',450,35],['סקייר או יוגורט חלבון + 3 כפות גרנולה + פרי',350,30],['שקשוקה 2 ביצים + פרוסה + סלט',400,22]]},
+ {g:'צהריים בחוץ',meal:'צהריים',o:[['סושי 8–10 יח׳ סלמון/טונה + מרק מיסו',550,30],['פרגיות בצלחת + סלט גדול + חצי מנת אורז',650,50],['פוקי סלמון, חצי אורז, רוטב בצד',600,35]],n:'בסושי: פחות טמפורה ומיונז ספייסי. בפרגיות: פיתה אחת או חצי אורז, לא שניהם.'},
+ {g:'ארוחה מבושלת',meal:'ערב',o:[['סלמון בתנור 200 ג׳ + בטטה + ירקות קלויים',650,45],['פרגיות בגריל 200 ג׳ + קינואה + סלט',600,50],['מוקפץ עוף/טופו עם ירקות ומעט אטריות אורז',550,40]]},
+ {g:'ערב קל',meal:'ערב',o:[['טוסט מלא עם גבינה 5% וירקות + ביצה',400,30],['סלט טונה או ביצים + פרוסה',400,30],['שאריות סלמון/פרגיות + סלט גדול',450,40]]},
+ {g:'נשנוש',meal:'נשנושים',o:[['פרי + חופן שקדים (20 ג׳)',200,6],['יוגורט חלבון',120,20],['ירקות חתוכים + 2 כפות חומוס',150,5]]},
+ {g:'לפני אימון (60–90 דק׳ לפני)',meal:'נשנושים',o:[['בננה',100,1],['פרוסה עם דבש או ריבה',150,4],['2 תמרים',130,1]]},
+ {g:'אחרי אימון',meal:'נשנושים',o:[['שייק חלבון + פרי',250,30],['שוקו חלבון',200,25],['יוגורט חלבון + בננה',230,20]]},
+ {g:'הקינוח השבועי',meal:'ערב',o:[['הקינוח השבועי 🍰',500,6]],n:'פעם בשבוע, בלי רגשות אשמה. הכי טוב בשבת, אחרי הריצה הארוכה.',dessert:true}
+];
+const EXAMPLE=[['ראשון','מנוחה','פוקי סלמון','שקשוקה + סלט'],['שני','מנוחה','פרגיות בצלחת + סלט','סלט טונה + פרוסה'],['שלישי','קרוספיט','סושי 8–10 יח׳ + מיסו','סלמון בתנור + בטטה'],['רביעי','ריצה','פרגיות + חצי מנת אורז','טוסט גבינה + ביצה'],['חמישי','מנוחה','מוקפץ עוף/טופו','שאריות + סלט גדול'],['שישי','קרוספיט','מנה עיקרית + סלט','ארוחת שישי – מנה אחת'],['שבת','ריצה ארוכה','בראנץ׳ אחרי הריצה','סושי/סלמון + הקינוח 🍰']];
+const TIPS=['שוקלים כל בוקר באותו מצב, אבל מסתכלים על הממוצע השבועי. המשקל היומי קופץ בגלל מים ומלח.','ריצה קלה צריכה להרגיש קלה. אם אי אפשר לדבר במשפטים מלאים, מאטים.','חלבון בכל ארוחה עוזר לשמור על השריר ולהישאר שבע.','ביום ריצה ארוכה מותר יותר פחמימות. ביום מנוחה מורידים מעט.','קפה עם פתיבר זה חלק מהתוכנית. רושמים וממשיכים הלאה.','חצי צלחת ירקות בכל ארוחה עיקרית: הרבה נפח, מעט קלוריות.','יום שהתפספס לא מקלקל כלום. ממשיכים מהארוחה הבאה.','שבע שעות שינה ומעלה משפרות התאוששות ומורידות רעב.','בקרוספיט ביום שישי לא הולכים עד הקצה ברגליים, כי מחר ריצה ארוכה.','שתייה: כוס מים ליד כל קפה.'];
+const KCAL={coffee:60,pb:25};
+
+/* ---------- עזרים ---------- */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const today=()=>ymd(new Date());
+const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const fd=s=>{const d=pd(s);return WD[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const r1=n=>Math.round(n*10)/10;
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const pace=(min,km)=>{if(!min||!km)return'';const p=min/km;const m=Math.floor(p),s=Math.round((p-m)*60);return (s===60?(m+1)+':00':m+':'+pad(s))};
+const parseTime=v=>{v=String(v||'').trim();if(!v)return null;const p=v.split(':').map(Number);if(p.some(isNaN))return null;if(p.length===1)return p[0];if(p.length===2)return p[0]+p[1]/60;return p[0]*60+p[1]+p[2]/60};
+const fmtTime=m=>{if(!m)return'';const t=Math.round(m*60),h=Math.floor(t/3600),mm=Math.floor(t%3600/60),s=t%60;return h?h+':'+pad(mm)+':'+pad(s):mm+':'+pad(s)};
+const weekOf=s=>Math.floor(diff(START,s)/7);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* ---------- מצב ---------- */
+let S={settings:{...DEF},days:{},logs:{}};
+let tab='today',cur=today(),wk=Math.max(0,Math.min(9,weekOf(today()))),mode='loading',db=null,base=null,sample=null,downloads=null,desktop=null,coachText='';
+const LS='run10k-v1';
+const blankDay=()=>({w:null,items:[],water:0,coffee:0,pb:0,sleep:null,note:'',dessert:false});
+const getDay=d=>({...blankDay(),...(S.days[d]||{})});
+const set=()=>S.settings;
+
+/* ---------- חישובים ---------- */
+function weights(){return Object.keys(S.days).filter(d=>num(S.days[d].w)).sort().map(d=>[d,num(S.days[d].w)])}
+function curW(){const w=weights();return w.length?w[w.length-1][1]:set().startW}
+function bmr(){const s=set();return 10*curW()+6.25*s.height-5*s.age+5}
+function planOn(d){return PLAN.filter(p=>p.date===d)}
+function isTrain(d){return planOn(d).some(p=>p.type!=='rest')||Object.values(S.logs).some(l=>l.date===d&&l.done)}
+function target(d){const b=bmr();return Math.round((isTrain(d)?b*1.6-500:b*1.3-300)/10)*10}
+const protTarget=()=>Math.round(set().goalW*2);
+function dayKcal(x){return x.items.reduce((a,i)=>a+(+i.kcal||0),0)+x.coffee*KCAL.coffee+x.pb*KCAL.pb}
+function dayProt(x){return x.items.reduce((a,i)=>a+(+i.prot||0),0)+x.coffee*3}
+function allLogs(){const out=PLAN.map(p=>({...p,...(S.logs[p.id]||{}),id:p.id,plan:true,ptitle:p.title,ptype:p.type}));for(const[id,l]of Object.entries(S.logs))if(!id.startsWith('p'))out.push({...l,id,plan:false});return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+function avgW(from,to){const w=weights().filter(([d])=>d>=from&&d<=to).map(x=>x[1]);return w.length?w.reduce((a,b)=>a+b,0)/w.length:null}
+function trend(){const t=today();const w=weights().filter(([d])=>diff(d,t)<=28);if(w.length<4)return null;const xs=w.map(([d])=>diff(START,d)),ys=w.map(x=>x[1]);const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let n=0,dd=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);dd+=(x-mx)**2});if(!dd)return null;const k=n/dd;return{perWeek:k*7,a:my-k*mx,k}}
+function streak(){let n=0,d=today();const has=x=>{const y=S.days[x];return y&&(num(y.w)||(y.items&&y.items.length)||y.water||y.coffee)};if(!has(d))d=add(d,-1);while(has(d)){n++;d=add(d,-1)}return n}
+function dessertThisWeek(){const s=add(START,weekOf(today())*7);for(let i=0;i<7;i++){const x=S.days[add(s,i)];if(x&&(x.dessert||(x.items||[]).some(it=>it.dessert)))return add(s,i)}return null}
+
+/* ---------- שמירה ---------- */
+const q={};
+function canEdit(){if(mode==='loading'){toast('רגע, הנתונים עוד נטענים…');return false}return true}
+function save(kind,id,data){
+  if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('השמירה בדפדפן נכשלה')}return}
+  if(mode!=='db')return;
+  const k=kind+'/'+id,e=q[k]||(q[k]={kind,id});e.data=data;clearTimeout(e.t);e.t=setTimeout(()=>flush(k),450);setSync('שומר…')
+}
+async function flush(k){const e=q[k];if(!e||e.data==null)return;if(e.busy){e.again=true;return}
+  e.busy=true;const data=e.data;e.data=null;
+  const ref=e.kind==='settings'?db.doc(base+'/settings'):db.doc(base+'/profile').collection(e.kind).doc(e.id);
+  for(let i=0;i<2;i++){try{if(data.__del)await ref.delete();else await ref.set(data);setSync('נשמר ✓');break}catch(err){if(err&&err.code==='unavailable'&&!i){await new Promise(r=>setTimeout(r,800+Math.random()*800));continue}setSync(err&&err.code==='quota_exceeded'?'המקום לשמירה התמלא':'השמירה נכשלה – נסה שוב');break}}
+  e.busy=false;if(e.data!=null)flush(k)}
+function setDay(d,fn){if(!canEdit())return;const x=getDay(d);fn(x);S.days[d]=x;save('days',d,x);render()}
+function setLog(id,data){if(!canEdit())return;if(data===null){delete S.logs[id];save('logs',id,{__del:true})}else{S.logs[id]=data;save('logs',id,data)}render()}
+function setSettings(o){if(!canEdit())return;S.settings={...S.settings,...o};save('settings','s',S.settings);render()}
+function setSync(t){$('#sync').textContent=t}
+
+/* ---------- טעינה ---------- */
+function goLocal(why){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if(mode!=='loading')return;try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S={settings:{...DEF,...o.settings},days:o.days||{},logs:o.logs||{}}}}catch(e){}
+  mode='local';setSync('הנתונים נשמרים במכשיר הזה · כדאי לגבות פעם בשבוע (⚙)');render()}
+function pendingFor(kind,o){for(const e of Object.values(q))if(e.kind===kind&&e.data!=null){if(e.data.__del)delete o[e.id];else o[e.id]=e.data}return o}
+function subscribe(){
+  const got=new Set(),t=setTimeout(()=>{if(mode==='loading')setSync('החיבור לשמירה איטי… ממשיך לנסות')},10000);
+  const ok=k=>{got.add(k);if(got.size===3&&mode==='loading'){mode='db';clearTimeout(t);setSync('הכול שמור בענן ✓ (פרטי, רק לך)')}renderSoon()};
+  const fail=e=>{clearTimeout(t);if(mode==='loading')goLocal();else setSync('החיבור לשמירה נותק. רענן את הדף')};
+  db.doc(base+'/settings').onSnapshot(s=>{if(s.exists)S.settings={...DEF,...s.data()};ok('s')},fail);
+  const p=db.doc(base+'/profile');
+  p.collection('days').onSnapshot(qs=>{const o={};qs.docs.forEach(d=>o[d.id]=clone(d.data()));S.days=pendingFor('days',o);ok('d')},fail);
+  p.collection('logs').onSnapshot(qs=>{const o={};qs.docs.forEach(d=>o[d.id]=clone(d.data()));S.logs=pendingFor('logs',o);ok('l')},fail);
+}
+async function boot(){goLocal('pwa');return;
+  const c=window.claude;if(!c||!c.use){goLocal();return}
+  const tm=setTimeout(()=>goLocal(),15000);
+  c.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
+  c.use('downloads').then(s=>{downloads=s}).catch(()=>{});
+  c.use('desktop').then(s=>{desktop=s}).catch(()=>{});
+  try{const[d,u]=await Promise.all([c.use('db'),c.use('user')]);const uid=u?await u.id():null;
+    if(mode!=='loading')return;clearTimeout(tm);
+    if(d&&uid){db=d;base='data/users/'+uid;subscribe()}else goLocal('signed-out')}catch(e){clearTimeout(tm);goLocal()}
+}
+
+/* ---------- רינדור ---------- */
+let deferred=false;
+function renderSoon(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('main,dialog')){deferred=true;return}render()}
+document.addEventListener('focusout',()=>{if(deferred){deferred=false;setTimeout(render,0)}});
+function render(){
+  const s=set(),w=curW();
+  $('#h-days').textContent=Math.max(0,diff(today(),s.raceDate));
+  $('#h-w').textContent=r1(w).toFixed(1);
+  $('#h-lost').textContent=r1(Math.max(0,s.startW-w)).toFixed(1);
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===tab));
+  document.querySelectorAll('section[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
+  ({today:rToday,log:rLog,train:rTrain,progress:rProgress,menu:rMenu})[tab]();
+}
+const chip=t=>`<span class="chip t-${esc(t)}">${esc(TYPES[t]||'אחר')}</span>`;
+function ring(p){const r=52,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p));return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="התקדמות ${Math.round(v*100)}%"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--coral)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="currentColor">${Math.round(v*100)}%</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">מהיעד</text></svg>`}
+
+function rToday(){
+  const s=set(),t=today(),x=getDay(t),w=curW(),lost=Math.max(0,s.startW-w),need=s.startW-s.goalW;
+  const plans=planOn(t),next=PLAN.find(p=>p.date>t);
+  const kc=dayKcal(x),tg=target(t),pr=dayProt(x),pt=protTarget();
+  const des=dessertThisWeek(),st=streak(),tip=TIPS[diff(START,t)%TIPS.length<0?0:diff(START,t)%TIPS.length];
+  const work=plans.length?plans.map(p=>{const l=S.logs[p.id]||{};return `<div class="row" style="justify-content:space-between">${chip(p.type)}${l.done?'<b style="color:var(--ok)">✓ בוצע</b>':''}</div><p style="font-size:18px;font-weight:700;margin:8px 0">${esc(p.title)}</p>${l.done&&l.dist?`<p class="mute">${esc(l.dist)} ק״מ · ${esc(fmtTime(l.min))} · קצב ${esc(pace(l.min,l.dist))}</p>`:''}<div class="row">${l.done?'':`<button class="primary" data-act="quickdone" data-id="${p.id}">✓ סמן כבוצע</button>`}<button class="ghost" data-act="workout" data-id="${p.id}">${l.done?'עריכת פרטים':'רישום פרטים'}</button></div>`}).join('<hr style="border:0;border-top:1px solid var(--line)">'):`<p style="font-size:18px;font-weight:700;margin:4px 0">יום מנוחה</p><p class="mute">הליכה של 20–30 דקות ומתיחות קלות יעזרו להתאוששות.</p><button class="ghost" data-act="newworkout">+ רישום אימון</button>`;
+  $('#v-today').innerHTML=`
+  <div class="grid">
+   <div class="card"><div class="row" style="flex-wrap:nowrap">${ring(need>0?lost/need:0)}<div><div class="big">${r1(w).toFixed(1)} <small style="font-size:16px">ק״ג</small></div><p class="mute" style="margin:6px 0 0">ירדת ${r1(lost).toFixed(1)} מתוך ${r1(need)} ק״ג · יעד ${esc(s.goalW)} ק״ג</p><p class="mute" style="margin:2px 0 0">${st?`🔥 ${st} ימי רישום ברצף`:'מתחילים לרשום היום'}</p></div></div>
+     <form class="row" data-form="weigh" style="margin-top:14px"><input id="t-w" type="number" step="0.1" inputmode="decimal" placeholder="שקילת בוקר (ק״ג)" value="${x.w??''}" aria-label="שקילת בוקר"><button class="primary">שמירה</button></form></div>
+   <div class="card"><h2>האימון של היום</h2>${work}${next?`<p class="mute" style="margin:12px 0 0">הבא: ${esc(fd(next.date))} · ${esc(next.title)}</p>`:''}</div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">אוכל היום</h2><span class="mute">${isTrain(t)?'יעד ליום אימון':'יעד ליום מנוחה'}</span></div>
+   <p style="margin:10px 0 4px"><b>${kc}</b> / ${tg} קלוריות</p><div class="bar"><i style="width:${Math.min(100,kc/tg*100)}%"></i></div>
+   <p style="margin:10px 0 4px"><b>${pr}</b> / ${pt} גרם חלבון</p><div class="bar b"><i style="width:${Math.min(100,pr/pt*100)}%"></i></div>
+   <div class="row" style="margin-top:12px"><button class="primary" data-act="goto" data-tab="log">+ הוספת ארוחה</button><button class="ghost" data-act="goto" data-tab="menu">רעיונות מהתפריט</button></div></div>
+  ${counters(t,x)}
+  <div class="grid">
+   <div class="card"><h3>הקינוח השבועי 🍰</h3><p style="margin:0">${des?`נוצל ב${esc(fd(des))}. נתראה בשבוע הבא!`:'עוד מחכה לך השבוע. הכי כדאי בשבת, אחרי הריצה הארוכה.'}</p></div>
+   <div class="card tip"><h3>טיפ להיום</h3><p style="margin:0">${esc(tip)}</p></div>
+  </div>`;
+}
+function counters(d,x){
+  const wg=set().water;
+  return `<div class="card"><h2>מים וקפה</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+   <div><p class="mute" style="margin:0 0 6px">💧 מים (${(x.water/1000).toFixed(2)} מתוך ${(wg/1000).toFixed(1)} ל׳)</p><div class="ctr"><button data-act="cnt" data-k="water" data-v="-250" data-d="${d}" aria-label="פחות מים">−</button><b>${(x.water/1000).toFixed(2)}</b><button data-act="cnt" data-k="water" data-v="250" data-d="${d}" aria-label="עוד כוס מים">+</button></div><div class="bar b" style="margin-top:8px"><i style="width:${Math.min(100,x.water/wg*100)}%"></i></div></div>
+   <div><p class="mute" style="margin:0 0 6px">☕ קפה (כוסות)</p><div class="ctr"><button data-act="cnt" data-k="coffee" data-v="-1" data-d="${d}" aria-label="פחות קפה">−</button><b>${x.coffee}</b><button data-act="cnt" data-k="coffee" data-v="1" data-d="${d}" aria-label="עוד קפה">+</button></div></div>
+   <div><p class="mute" style="margin:0 0 6px">🍪 פתיבר (יח׳)</p><div class="ctr"><button data-act="cnt" data-k="pb" data-v="-1" data-d="${d}" aria-label="פחות פתיבר">−</button><b>${x.pb}</b><button data-act="cnt" data-k="pb" data-v="1" data-d="${d}" aria-label="עוד פתיבר">+</button></div></div>
+  </div><p class="mute" style="margin:10px 0 0">קפה עם חלב נספר כ־${KCAL.coffee} קלוריות ופתיבר כ־${KCAL.pb} ליחידה.</p></div>`
+}
+
+function rLog(){
+  const d=cur,x=getDay(d),kc=dayKcal(x),tg=target(d);
+  const items=m=>x.items.map((it,i)=>({...it,i})).filter(it=>it.meal===m);
+  $('#v-log').innerHTML=`
+  <div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+    <button class="ghost" data-act="day" data-v="-1" aria-label="יום קודם">→</button>
+    <div style="text-align:center"><b style="font-size:20px">${esc(fd(d))}</b><div class="mute">${d===today()?'היום':esc(d.split('-').reverse().join('/'))}</div></div>
+    <button class="ghost" data-act="day" data-v="1" aria-label="יום הבא">←</button></div>
+   <div class="two" style="margin-top:12px"><label>משקל בוקר (ק״ג)<input id="l-w" type="number" step="0.1" inputmode="decimal" value="${x.w??''}" data-field="w"></label><label>שינה (שעות)<input id="l-sleep" type="number" step="0.5" inputmode="decimal" value="${x.sleep??''}" data-field="sleep"></label></div>
+   <p style="margin:12px 0 4px"><b>${kc}</b> / ${tg} קלוריות · <b>${dayProt(x)}</b> ג׳ חלבון</p><div class="bar"><i style="width:${Math.min(100,kc/tg*100)}%"></i></div></div>
+  <div class="card"><h2>הוספת אוכל</h2>
+   <form data-form="additem" style="display:grid;gap:10px">
+    <div class="two"><select id="a-meal" aria-label="ארוחה">${MEALS.map(m=>`<option${m===guessMeal()?' selected':''}>${m}</option>`).join('')}</select><input id="a-name" placeholder="מה אכלת?" aria-label="מה אכלת" required></div>
+    <div class="two"><input id="a-kcal" type="number" inputmode="numeric" placeholder="קלוריות" aria-label="קלוריות"><input id="a-prot" type="number" inputmode="numeric" placeholder="חלבון (ג׳)" aria-label="חלבון בגרמים"></div>
+    <div class="row">${sample?'<button type="button" class="ghost" data-act="estimate">✨ הערכת קלוריות</button>':''}<button class="primary">הוספה</button></div>
+    <p class="mute" id="a-note" style="margin:0"></p>
+   </form>
+   <p class="mute" style="margin:12px 0 6px">הוספה מהירה מהתפריט:</p>
+   <div class="row">${MENU.flatMap((g,gi)=>g.o.map((o,oi)=>`<button class="ghost" style="min-height:38px;font-size:14px;font-weight:500" data-act="preset" data-g="${gi}" data-o="${oi}">${esc(o[0].split(' + ')[0])}</button>`)).join('')}</div></div>
+  <div class="grid">${MEALS.map(m=>`<div class="card"><h3>${m}</h3>${items(m).length?items(m).map(it=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(it.name)}<br><span class="mute">${esc(it.kcal||0)} קל׳ · ${esc(it.prot||0)} ג׳ חלבון</span></span><button class="ghost" style="padding:0;width:44px;flex:none" data-act="delitem" data-i="${it.i}" aria-label="מחיקה">✕</button></div>`).join(''):'<p class="mute" style="margin:0">עוד לא נרשם</p>'}</div>`).join('')}</div>
+  ${counters(d,x)}
+  <div class="card"><label class="row" style="font-weight:700"><input type="checkbox" id="l-dessert" data-field="dessert" style="width:24px;min-height:24px"${x.dessert?' checked':''}> היום היה הקינוח השבועי 🍰</label>
+   <label style="display:grid;gap:4px;margin-top:10px;font-weight:700">הערות (תחושה, רעב, אנרגיה)<textarea id="l-note" rows="3" data-field="note">${esc(x.note)}</textarea></label></div>`;
+}
+function guessMeal(){const h=new Date().getHours();return h<11?'בוקר':h<16?'צהריים':h<21?'ערב':'נשנושים'}
+
+function rTrain(){
+  const L=allLogs(),s=add(START,wk*7),e=add(s,6),wl=L.filter(l=>l.date>=s&&l.date<=e);
+  const done=L.filter(l=>l.done).length,km=L.reduce((a,l)=>a+(l.done&&+l.dist||0),0);
+  const wkm=wl.reduce((a,l)=>a+(l.done&&+l.dist||0),0),[ph,pk]=WEEKS[wk]||['',0];
+  const maxHR=Math.round(220-set().age),easy=Math.round(180-set().age);
+  $('#v-train').innerHTML=`
+  <div class="card"><div class="row" style="justify-content:space-between"><div><div class="big">${r1(km)}</div><span class="mute">ק״מ ריצה מאז שהתחלנו</span></div><div><div class="big">${done}</div><span class="mute">אימונים שבוצעו</span></div><div><div class="big">${Math.max(0,diff(today(),set().raceDate))}</div><span class="mute">ימים למירוץ</span></div></div></div>
+  <div class="scroll" style="display:flex;gap:8px;padding-bottom:8px;margin-bottom:6px">${WEEKS.map((w,i)=>`<button class="${i===wk?'primary':'ghost'}" style="flex:none" data-act="week" data-v="${i}" aria-pressed="${i===wk}">שבוע ${i+1}</button>`).join('')}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">שבוע ${wk+1}: ${esc(ph)}</h2><span class="mute">${esc(fd(s))} – ${esc(fd(e))}</span></div>
+   <p style="margin:10px 0 4px"><b>${r1(wkm)}</b> / ${pk} ק״מ ריצה</p><div class="bar b"><i style="width:${Math.min(100,pk?wkm/pk*100:0)}%"></i></div></div>
+  ${wl.map(l=>`<div class="card" style="${l.done?'border-color:var(--ok)':''}"><div class="row" style="justify-content:space-between"><span><b>${esc(fd(l.date))}</b> ${chip(l.type||l.ptype)}</span>${l.done?'<b style="color:var(--ok)">✓ בוצע</b>':l.date<today()?'<span class="mute">לא סומן</span>':''}</div>
+   <p style="margin:8px 0">${esc(l.plan?l.ptitle:(l.title||TYPES[l.type]||'אימון'))}</p>
+   ${l.done&&(l.dist||l.min)?`<p class="mute" style="margin:0 0 8px">${l.dist?esc(l.dist)+' ק״מ · ':''}${l.min?esc(fmtTime(l.min))+' · ':''}${l.dist&&l.min?'קצב '+esc(pace(l.min,l.dist))+' · ':''}${l.hr?'דופק '+esc(l.hr)+' · ':''}${l.rpe?'מאמץ '+esc(l.rpe)+'/10':''}${l.src==='garmin'?' · מגרמין':''}</p>`:''}
+   <div class="row">${l.done?'':`<button class="primary" data-act="quickdone" data-id="${esc(l.id)}">✓ בוצע</button>`}<button class="ghost" data-act="workout" data-id="${esc(l.id)}">${l.done?'עריכה':'רישום פרטים'}</button></div></div>`).join('')}
+  <div class="row"><button class="ghost" data-act="newworkout">+ אימון נוסף</button><button class="ghost" data-act="garmin">⌚ ייבוא מגרמין (CSV)</button></div>
+  <details class="card" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer;min-height:32px">איך מייבאים מהשעון ומה הדופק שלי?</summary>
+   <ol style="padding-inline-start:20px"><li>נכנסים ל־Garmin Connect באתר (במחשב), ל"פעילויות" ← "כל הפעילויות".</li><li>לוחצים "ייצוא CSV" בפינה העליונה.</li><li>כאן לוחצים "ייבוא מגרמין" ובוחרים את הקובץ. ריצות וקרוספיט נכנסים לאימון המתוכנן באותו יום, וכל השאר נרשם כאימון נוסף.</li></ol>
+   <p class="mute">דופק לריצה קלה: עד בערך ${easy} פעימות. דופק מקסימלי משוער: ${maxHR}. זה רק אומדן לפי גיל, ואזורי הדופק בשעון מדויקים יותר.</p></details>`;
+}
+
+function rProgress(){
+  const s=set(),w=curW(),tr=trend(),t=today();
+  const lost=s.startW-w;let proj='';
+  if(tr&&tr.k<0){const dx=(s.goalW-tr.a)/tr.k;const d=add(START,Math.round(dx));proj=d>t?d.split('-').reverse().join('/'):'כבר כמעט שם'}
+  const k7=[];for(let i=0;i<7;i++){const x=S.days[add(t,-i)];if(x){const v=dayKcal(getDay(add(t,-i)));if(v)k7.push(v)}}
+  const rows=[];const nW=Math.max(1,weekOf(t)+1);
+  for(let i=Math.min(nW,52)-1;i>=0;i--){const a=add(START,i*7),b=add(a,6),aw=avgW(a,b),pw=i?avgW(add(a,-7),add(a,-1)):null;const L=allLogs().filter(l=>l.date>=a&&l.date<=b);const km=L.reduce((x,l)=>x+(l.done&&+l.dist||0),0);const dn=L.filter(l=>l.done).length,pl=L.filter(l=>l.plan&&l.ptype!=='rest').length;const ks=[];for(let j=0;j<7;j++){const x=S.days[add(a,j)];if(x){const v=dayKcal(getDay(add(a,j)));if(v)ks.push(v)}}rows.push([i+1,fd(a),aw?aw.toFixed(1):'–',aw&&pw?((aw-pw>0?'+':'')+(aw-pw).toFixed(1)):'–',r1(km),pl?dn+'/'+pl:String(dn),ks.length?Math.round(ks.reduce((x,y)=>x+y)/ks.length):'–'])}
+  $('#v-progress').innerHTML=`
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+   <div class="card"><div class="big">${lost>=0?'−':'+'}${Math.abs(r1(lost)).toFixed(1)}</div><span class="mute">ק״ג מההתחלה</span></div>
+   <div class="card"><div class="big">${tr?(tr.perWeek>0?'+':'')+tr.perWeek.toFixed(2):'–'}</div><span class="mute">ק״ג בשבוע (מגמה 4 שבועות)</span></div>
+   <div class="card"><div class="big" style="font-size:26px">${esc(proj||'–')}</div><span class="mute">מתי מגיעים ליעד, בקצב הנוכחי</span></div>
+   <div class="card"><div class="big">${k7.length?Math.round(k7.reduce((a,b)=>a+b)/k7.length):'–'}</div><span class="mute">קלוריות ביום, ממוצע 7 ימים</span></div>
+  </div>
+  <div class="card"><h2>המשקל שלך</h2><svg id="chart" width="100%" height="260" role="img" aria-label="גרף משקל"></svg><p class="mute" style="margin:6px 0 0">נקודות = שקילות · קו כתום = ממוצע נע של 7 ימים · קו מקווקו = היעד. ${tr&&tr.perWeek<-1?'קצב של יותר מקילו בשבוע הוא מהיר מדי לשריר ולריצה. כדאי להוסיף קצת אוכל.':'הקצב הבריא הוא רבע עד חצי קילו בשבוע.'}</p></div>
+  ${sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">Claude קורא את השבוע האחרון (משקל, אוכל, אימונים) ונותן משוב קצר.</p><button class="primary" data-act="coach">✨ סיכום שבועי</button><div id="coach" style="white-space:pre-wrap;margin-top:12px"></div></div>`:''}
+  <div class="card"><h2>שבוע אחרי שבוע</h2><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>${['שבוע','מתחיל','משקל ממוצע','שינוי','ק״מ','אימונים','קלוריות'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid var(--line);white-space:nowrap">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td style="padding:6px;border-bottom:1px solid var(--line);white-space:nowrap${i===3&&String(c).startsWith('-')?';color:var(--ok);font-weight:700':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  if(coachText)$('#coach').textContent=coachText;
+  drawChart();
+}
+function drawChart(){const svg=$('#chart');if(!svg)return;const W=svg.clientWidth||600,H=260,P={l:40,r:16,t:14,b:28};const s=set();const pts=weights();
+  const days=Math.max(28,pts.length?diff(START,pts[pts.length-1][0])+7:28);
+  const vals=pts.map(p=>p[1]).concat([s.goalW,s.startW]);let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+  const X=d=>W-P.r-(diff(START,d)/days)*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+  let g='';for(let v=lo;v<=hi;v+=Math.max(1,Math.round((hi-lo)/5))){g+=`<line x1="${P.l-4}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${v}</text>`}
+  for(let i=0;i<=days;i+=Math.max(7,Math.round(days/6/7)*7)){const d=add(START,i);g+=`<text x="${X(d)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">${pd(d).getDate()}/${pd(d).getMonth()+1}</text>`}
+  g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(s.goalW)}" y2="${Y(s.goalW)}" stroke="var(--blue)" stroke-dasharray="6 5" stroke-width="2"/><text x="${P.l+4}" y="${Y(s.goalW)-6}" font-size="12" fill="var(--blue)" font-weight="700">יעד ${esc(s.goalW)}</text>`;
+  const ma=pts.map(([d])=>{const a=avgW(add(d,-6),d);return[d,a]});
+  if(ma.length>1)g+=`<polyline fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round" points="${ma.map(([d,v])=>X(d)+','+Y(v)).join(' ')}"/>`;
+  g+=pts.map(([d,v])=>`<circle cx="${X(d)}" cy="${Y(v)}" r="3.5" fill="var(--ink)" opacity=".55"><title>${esc(fd(d))}: ${v}</title></circle>`).join('');
+  if(!pts.length)g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">הגרף יתמלא מהשקילה הראשונה</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+const ro=new ResizeObserver(()=>{if(tab==='progress')drawChart()});ro.observe(document.querySelector('main'));
+
+let menuDone=false;
+function rMenu(){if(menuDone)return;menuDone=true;
+  $('#v-menu').innerHTML=`
+  <div class="card tip"><h2>העקרונות</h2><ul style="margin:0;padding-inline-start:20px"><li>חלבון בכל ארוחה וחצי צלחת ירקות.</li><li>פחמימות סביב האימונים: לפני ריצה ואחריה, ובשבת יותר.</li><li>קפה עם פתיבר עד פעמיים ביום. זה חלק מהתוכנית.</li><li>קינוח אחד בשבוע, בכיף. רושמים אותו כמו כל דבר אחר.</li><li>3 ליטר מים ביום, ועוד חצי ליטר על כל שעת אימון.</li></ul></div>
+  <div class="grid">${MENU.map((g,gi)=>`<div class="card"><h3>${esc(g.g)}</h3>${g.o.map((o,oi)=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding:8px 0"><span>${esc(o[0])}<br><span class="mute">~${o[1]} קל׳ · ${o[2]} ג׳ חלבון</span></span><button class="ghost" style="flex:none;padding:0 10px" data-act="preset" data-g="${gi}" data-o="${oi}" data-today="1">+ להיום</button></div>`).join('')}${g.n?`<p class="mute" style="margin:8px 0 0">${esc(g.n)}</p>`:''}</div>`).join('')}</div>
+  <div class="card"><h2>שבוע לדוגמה</h2><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>${['יום','אימון','צהריים','ערב'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid var(--line)">${h}</th>`).join('')}</tr></thead><tbody>${EXAMPLE.map(r=>`<tr>${r.map(c=>`<td style="padding:6px;border-bottom:1px solid var(--line)">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+
+/* ---------- דיאלוגים ---------- */
+const dlg=$('#dlg'),df=$('#dlg-form');
+let onSave=null;
+function openDlg(html,fn){df.innerHTML=html;onSave=fn;dlg.showModal()}
+df.addEventListener('submit',e=>{const b=e.submitter;if(b&&b.value==='save'&&onSave){if(onSave()===false){e.preventDefault();return}}else if(b&&b.value==='del'&&df.dataset.del){setLog(df.dataset.del,null)}df.dataset.del=''});
+function workoutDlg(id,dateForNew){
+  const p=PLAN.find(x=>x.id===id),l=S.logs[id]||{};const isNew=!id;const date=l.date||(p&&p.date)||dateForNew||today();
+  const type=l.type||(p&&p.type)||'easy';
+  df.dataset.del=(!p&&!isNew)?id:'';
+  openDlg(`<h2>${p?esc(fd(p.date)):isNew?'אימון חדש':'עריכת אימון'}</h2>${p?`<p class="mute" style="margin:0">${esc(p.title)}</p>`:''}
+   ${p?'':`<div class="two"><label>תאריך<input id="wd-date" type="date" value="${esc(date)}"></label><label>שם (לא חובה)<input id="wd-title" value="${esc(l.title||'')}"></label></div>`}
+   <div class="two"><label>סוג<select id="wd-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===type?' selected':''}>${v}</option>`).join('')}</select></label><label class="row" style="align-self:end;font-size:16px"><input type="checkbox" id="wd-done" style="width:24px;min-height:24px"${l.done||isNew||!p?' checked':''}> בוצע</label></div>
+   <div class="two"><label>מרחק (ק״מ)<input id="wd-dist" type="number" step="0.01" inputmode="decimal" value="${esc(l.dist??'')}"></label><label>זמן (דק׳ או ש:דק:שנ)<input id="wd-time" inputmode="numeric" placeholder="45:30" value="${esc(fmtTime(l.min))}"></label></div>
+   <div class="two"><label>דופק ממוצע<input id="wd-hr" type="number" inputmode="numeric" value="${esc(l.hr??'')}"></label><label>מאמץ (1–10)<input id="wd-rpe" type="number" min="1" max="10" inputmode="numeric" value="${esc(l.rpe??'')}"></label></div>
+   <p class="mute" id="wd-pace" style="margin:0"></p>
+   <label>הערות<textarea id="wd-note" rows="2">${esc(l.note||'')}</textarea></label>
+   <div class="row"><button class="primary" value="save">שמירה</button><button class="ghost" value="cancel" formnovalidate>ביטול</button>${df.dataset.del?'<button class="ghost" value="del" style="color:#c0392b">מחיקה</button>':''}</div>`,
+  ()=>{const o={...l,date:p?p.date:($('#wd-date').value||today()),type:$('#wd-type').value,done:$('#wd-done').checked,dist:num($('#wd-dist').value),min:parseTime($('#wd-time').value),hr:num($('#wd-hr').value),rpe:num($('#wd-rpe').value),note:$('#wd-note').value.trim()};
+    if(!p)o.title=$('#wd-title').value.trim();Object.keys(o).forEach(k=>o[k]==null&&delete o[k]);
+    setLog(id||('x-'+Date.now().toString(36)),o);toast(o.done?'כל הכבוד! האימון נרשם 💪':'נשמר')});
+  const up=()=>{const pc=pace(parseTime($('#wd-time').value),num($('#wd-dist').value));$('#wd-pace').textContent=pc?'קצב: '+pc+' דק׳ לק״מ':''};
+  df.querySelectorAll('#wd-time,#wd-dist').forEach(e=>e.addEventListener('input',up));up();
+}
+function settingsDlg(){const s=set();
+  openDlg(`<h2>הגדרות</h2>
+   <div class="two"><label>גיל<input id="s-age" type="number" value="${esc(s.age)}"></label><label>גובה (ס״מ)<input id="s-height" type="number" value="${esc(s.height)}"></label></div>
+   <div class="two"><label>משקל התחלתי<input id="s-startW" type="number" step="0.1" value="${esc(s.startW)}"></label><label>יעד משקל<input id="s-goalW" type="number" step="0.1" value="${esc(s.goalW)}"></label></div>
+   <div class="two"><label>תאריך המירוץ<input id="s-raceDate" type="date" value="${esc(s.raceDate)}"></label><label>יעד מים (מ״ל)<input id="s-water" type="number" step="250" value="${esc(s.water)}"></label></div>
+   <p class="mute" style="margin:0">יעד קלוריות היום: ${target(today())} (מתעדכן לפי המשקל האחרון) · חלבון: ${protTarget()} ג׳</p>
+   <div class="row"><button class="primary" value="save">שמירה</button><button class="ghost" value="cancel">סגירה</button></div>
+   <hr style="border:0;border-top:1px solid var(--line);width:100%">
+   <h3>גיבוי והתקנה</h3>
+   <div class="row"><button type="button" class="ghost" data-act="export">⬇ גיבוי לקובץ</button><button type="button" class="ghost" data-act="import">⬆ שחזור מקובץ</button><span id="inst"></span></div>
+   <p class="mute" style="margin:0">הנתונים נשמרים רק במכשיר הזה. מחיקת נתוני הדפדפן או הסרת האפליקציה מוחקות אותם, אז כדאי לגבות לקובץ פעם בשבוע.</p>`,
+  ()=>{const o={};['age','height','startW','goalW','water'].forEach(k=>{const v=num($('#s-'+k).value);if(v)o[k]=v});o.raceDate=$('#s-raceDate').value||s.raceDate;setSettings(o);toast('ההגדרות נשמרו')});
+  if(installEvt)$('#inst').innerHTML='<button type="button" class="ghost" data-act="install">📲 התקנה במכשיר</button>';
+}
+
+/* ---------- פעולות ---------- */
+function addPreset(gi,oi,d){const g=MENU[gi],o=g.o[oi];let meal=g.meal;if(g.g==='ארוחה מבושלת'&&new Date().getHours()<16)meal='צהריים';
+  setDay(d,x=>{x.items=[...x.items,{meal,name:o[0],kcal:o[1],prot:o[2],...(g.dessert?{dessert:true}:{})}];if(g.dessert)x.dessert=true});toast('נוסף: '+o[0])}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='settings')settingsDlg();
+  else if(a==='goto'){location.hash=b.dataset.tab}
+  else if(a==='cnt'){const k=b.dataset.k,v=+b.dataset.v;setDay(b.dataset.d,x=>{x[k]=Math.max(0,(x[k]||0)+v)})}
+  else if(a==='quickdone'){const id=b.dataset.id;const p=PLAN.find(x=>x.id===id);const l=S.logs[id]||{};setLog(id,{...l,date:p?p.date:l.date,type:l.type||(p&&p.type),done:true});toast('כל הכבוד! 💪');if(p&&RUN.has(p.type))setTimeout(()=>workoutDlg(id),300)}
+  else if(a==='workout')workoutDlg(b.dataset.id);
+  else if(a==='newworkout'){if(!canEdit())return;const ws=add(START,wk*7),t=today();workoutDlg(null,tab==='train'&&(t<ws||t>add(ws,6))?ws:t)}
+  else if(a==='week'){wk=+b.dataset.v;render()}
+  else if(a==='day'){cur=add(cur,+b.dataset.v);render()}
+  else if(a==='preset')addPreset(+b.dataset.g,+b.dataset.o,b.dataset.today?today():(tab==='log'?cur:today()));
+  else if(a==='delitem'){const i=+b.dataset.i;setDay(cur,x=>{const gone=x.items[i];x.items=x.items.filter((_,j)=>j!==i);if(gone&&gone.dessert)x.dessert=x.items.some(it=>it.dessert)})}
+  else if(a==='garmin'){if(canEdit())$('#f-garmin').click()}
+  else if(a==='export')exportData();
+  else if(a==='import'){if(canEdit())$('#f-backup').click()}
+  else if(a==='install'){if(installEvt){installEvt.prompt();installEvt=null;dlg.close()}}
+  else if(a==='estimate')estimate(b);
+  else if(a==='coach')coach(b);
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  if(f.dataset.form==='weigh'){const v=num($('#t-w').value);if(!v||v<30||v>250){toast('מה המשקל? למשל 89.6');return}setDay(today(),x=>{x.w=v});toast('נרשם ✓')}
+  if(f.dataset.form==='additem'){const name=$('#a-name').value.trim();if(!name)return;const it={meal:$('#a-meal').value,name,kcal:num($('#a-kcal').value)||0,prot:num($('#a-prot').value)||0};setDay(cur,x=>{x.items=[...x.items,it]});toast('נוסף ✓')}
+});
+document.addEventListener('change',e=>{const el=e.target;const f=el.dataset&&el.dataset.field;if(!f||!el.closest('#v-log'))return;
+  setDay(cur,x=>{if(f==='dessert')x.dessert=el.checked;else if(f==='note')x.note=el.value;else x[f]=num(el.value)})});
+
+async function estimate(b){const name=$('#a-name').value.trim();if(!name){toast('קודם כותבים מה אכלת');return}b.disabled=true;b.textContent='מעריך…';
+  try{const r=await sample.json(`Estimate calories and protein for this food or meal, as typically served in Israel: "${name}". Reply with JSON only: {"kcal": number, "protein": number, "note": "one short sentence in Hebrew about the portion you assumed"}`,{modelTier:'quick'});
+    if(r&&isFinite(r.kcal)){$('#a-kcal').value=Math.round(r.kcal);$('#a-prot').value=Math.round(r.protein||0);$('#a-note').textContent=String(r.note||'');}}
+  catch(err){toast(err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה עוד דקה':'לא הצלחתי להעריך כרגע')}
+  b.disabled=false;b.textContent='✨ הערכת קלוריות'}
+async function coach(b){const t=today(),s=set();const lines=[];for(let i=6;i>=0;i--){const d=add(t,-i),x=getDay(d);lines.push(`${d}: weight ${x.w??'-'}, kcal ${dayKcal(x)} (target ${target(d)}), protein ${dayProt(x)}g, water ${x.water}ml, coffee ${x.coffee}, petit-beurre ${x.pb}, sleep ${x.sleep??'-'}, dessert ${x.dessert?'yes':'no'}`)}
+  const L=allLogs().filter(l=>l.date>add(t,-7)&&l.date<=t).map(l=>`${l.date}: ${l.plan?l.ptitle:(l.title||l.type)} | done ${l.done?'yes':'no'}${l.dist?' | '+l.dist+'km':''}${l.min?' | '+Math.round(l.min)+'min':''}${l.hr?' | HR '+l.hr:''}${l.rpe?' | RPE '+l.rpe:''}`);
+  b.disabled=true;const out=$('#coach');out.textContent='חושב…';
+  try{const r=await sample(`You are a friendly running and nutrition coach. Write in Hebrew, short (max ~120 words), concrete, encouraging, no medical claims. The athlete: age ${s.age}, height ${s.height}cm, started at ${s.startW}kg, goal ${s.goalW}kg over a year, training for a 10km race on ${s.raceDate}, CrossFit Tue+Fri, runs Wed+Sat. Weekly sweet treat is allowed. Last 7 days:\n${lines.join('\n')}\nWorkouts:\n${L.join('\n')||'none logged'}\nGive: one line on what went well, one line on what to improve, and 2 specific actions for next week. Plain text, no markdown.`,{modelTier:'default',onText:({text})=>{out.textContent=text}});coachText=r.text;out.textContent=r.text}
+  catch(err){out.textContent=err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה שוב עוד מעט.':'לא הצלחתי לקבל משוב כרגע.'}b.disabled=false}
+
+/* ---------- ייבוא מגרמין ---------- */
+function csv(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+$('#f-garmin').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  const rows=csv((await file.text()).replace(/^\uFEFF/,''));if(rows.length<2){toast('הקובץ ריק');return}
+  const h=rows[0].map(x=>x.trim().toLowerCase());const col=(...n)=>h.findIndex(x=>n.some(k=>x===k||x.startsWith(k)));
+  const ci={type:col('activity type','סוג פעילות','סוג'),date:col('date','תאריך'),dist:col('distance','מרחק'),time:col('time','זמן','moving time'),hr:col('avg hr','דופק ממוצע','average heart rate'),title:col('title','כותרת'),cal:col('calories','קלוריות')};
+  if(ci.date<0){toast('לא מצאתי עמודת תאריך בקובץ');return}
+  let n=0,m=0;
+  for(const r of rows.slice(1)){const raw=(r[ci.date]||'').trim();let d=raw.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){const dt=new Date(raw);if(isNaN(dt))continue;d=ymd(dt)}
+    if(d<add(START,-30))continue;
+    const ty=(r[ci.type]||'').toLowerCase()+' '+(r[ci.title]||'').toLowerCase();
+    const kind=/run|ריצה|treadmill|הליכון/.test(ty)?'run':/strength|crossfit|hiit|cardio|כוח|קרוס|אימון/.test(ty)?'cf':/walk|הליכה|hik/.test(ty)?'walk':'other';
+    const dist=ci.dist>=0?num((r[ci.dist]||'').replace(/,/g,'')):null;const min=ci.time>=0?parseTime(r[ci.time]):null;const hr=ci.hr>=0?num(r[ci.hr]):null;
+    const data={done:true,src:'garmin',date:d};if(kind==='run'&&dist)data.dist=r1(dist*100)/100;if(min)data.min=min;if(hr)data.hr=hr;
+    const p=PLAN.find(x=>x.date===d&&(kind==='run'?RUN.has(x.type):kind==='cf'?x.type==='cf':false));
+    if(p){const l=S.logs[p.id]||{};S.logs[p.id]={...l,...data,type:l.type||p.type,note:l.note||''};save('logs',p.id,S.logs[p.id]);m++}
+    else{const id='g-'+d+'-'+String(r[ci.time]||n).replace(/[^0-9]/g,'');S.logs[id]={...(S.logs[id]||{}),...data,type:kind==='run'?'easy':kind==='cf'?'cf':kind==='walk'?'walk':'other',title:(r[ci.title]||'').trim().slice(0,80)};save('logs',id,S.logs[id])}
+    n++}
+  render();toast(n?`יובאו ${n} פעילויות (${m} שובצו בתוכנית)`:'לא נמצאו פעילויות בקובץ')});
+
+/* ---------- גיבוי ---------- */
+async function exportData(){const data=JSON.stringify({v:1,exported:new Date().toISOString(),...S},null,1);const fn='run10k-backup-'+today()+'.json';
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('הגיבוי ירד לתיקיית ההורדות');return}catch(e){}
+  try{await navigator.clipboard.writeText(data);toast('הגיבוי הועתק ללוח')}catch(e){toast('לא הצלחתי לשמור קובץ')}}
+$('#f-backup').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const o=JSON.parse(await file.text());if(!o||typeof o!=='object'||!o.days)throw 0;
+    if(o.settings){S.settings={...DEF,...o.settings};save('settings','s',S.settings)}
+    for(const[d,x]of Object.entries(o.days||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;S.days[d]=x;save('days',d,x)}
+    for(const[id,l]of Object.entries(o.logs||{})){if(!/^[\w.~:@+-]{1,100}$/.test(id))continue;S.logs[id]=l;save('logs',id,l)}
+    dlg.close();render();toast('השחזור הושלם')}catch(err){toast('זה לא קובץ גיבוי תקין')}});
+
+/* ---------- התקנה ועבודה בלי רשת ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!localStorage.getItem('run10k-inst'))toast('אפשר להתקין את האפליקציה: ⚙ ← התקנה במכשיר')});
+addEventListener('appinstalled',()=>{try{localStorage.setItem('run10k-inst','1')}catch(e){}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- ניווט ---------- */
+const TABS=['today','log','train','progress','menu'];
+function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'today';if(tab==='log'&&!route.inited){route.inited=1}render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,wk}));
+const start=d=>{if(d&&d.cur)cur=d.cur;if(d&&Number.isInteger(d.wk))wk=d.wk;route();boot()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
