@@ -15,3 +15,8 @@
 
 ## חשוב
 הנתונים נשמרים רק בטלפון. גיבוי: ⚙ ← "גיבוי לקובץ". שחזור: ⚙ ← "שחזור מקובץ".
+
+## אפליקציית אנדרואיד (APK)
+בכל עדכון ל-main, GitHub Actions בונה APK אוטומטית (כ-5 דקות).
+הורדה מהטלפון: https://github.com/shayfass/run10k/releases/latest ← `run10k.apk` ← פתיחה ← אישור "התקנה ממקורות לא ידועים".
+הרצה ידנית: לשונית Actions ← Build Android APK ← Run workflow.

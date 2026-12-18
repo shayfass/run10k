@@ -491,6 +491,7 @@ $('#f-garmin').addEventListener('change',async e=>{const file=e.target.files[0];
 
 /* ---------- גיבוי ---------- */
 async function exportData(){const data=JSON.stringify({v:1,exported:new Date().toISOString(),...S},null,1);const fn='run10k-backup-'+today()+'.json';
+  if(window.Capacitor){try{await navigator.clipboard.writeText(data);toast('הגיבוי הועתק. הדבק אותו בהודעה לעצמך או בפתק');return}catch(e){}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('הגיבוי ירד לתיקיית ההורדות');return}catch(e){}
   try{await navigator.clipboard.writeText(data);toast('הגיבוי הועתק ללוח')}catch(e){toast('לא הצלחתי לשמור קובץ')}}
 $('#f-backup').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
