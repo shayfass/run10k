@@ -1,5 +1,5 @@
 // עבודה בלי רשת: שומר את קבצי האפליקציה במטמון
-const CACHE = 'run10k-v3';
+const CACHE = 'run10k-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

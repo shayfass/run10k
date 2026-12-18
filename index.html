@@ -315,6 +315,7 @@ function rLog(){
     <div style="text-align:center"><b style="font-size:20px">${esc(fd(d))}</b><div class="mute">${d===today()?'היום':esc(d.split('-').reverse().join('/'))}</div></div>
     <button class="ghost" data-act="day" data-v="1" aria-label="יום הבא">←</button></div>
    <div class="two" style="margin-top:12px"><label>משקל בוקר (ק״ג)<input id="l-w" type="number" step="0.1" inputmode="decimal" value="${x.w??''}" data-field="w"></label><label>שינה (שעות)<input id="l-sleep" type="number" step="0.5" inputmode="decimal" value="${x.sleep??''}" data-field="sleep"></label></div>
+   <div class="two" style="margin-top:10px"><label>היקף מותניים (ס״מ)<input id="l-waist" type="number" step="0.5" inputmode="decimal" value="${x.waist??''}" data-field="waist"></label><span class="mute" style="align-self:end">פעם בשבוע, בבוקר, בגובה הטבור. לפעמים זז כשהמשקל עומד.</span></div>
    <p style="margin:12px 0 4px"><b>${kc}</b> / ${tg} קלוריות · <b>${dayProt(x)}</b> ג׳ חלבון</p><div class="bar"><i style="width:${Math.min(100,kc/tg*100)}%"></i></div></div>
   <div class="card"><h2>הוספת אוכל</h2>
    <form data-form="additem" style="display:grid;gap:10px">
@@ -323,6 +324,7 @@ function rLog(){
     <div class="row">${sample?'<button type="button" class="ghost" data-act="estimate">✨ הערכת קלוריות</button>':'<button type="button" class="ghost" data-act="settings">✨ להפעלת הערכת קלוריות</button>'}<button class="primary">הוספה</button></div>
     <p class="mute" id="a-note" style="margin:0"></p>
    </form>
+   ${recentHTML()}
    <p class="mute" style="margin:12px 0 6px">הוספה מהירה מהתפריט:</p>
    <div class="row">${MENU.flatMap((g,gi)=>g.o.map((o,oi)=>`<button class="ghost" style="min-height:38px;font-size:14px;font-weight:500" data-act="preset" data-g="${gi}" data-o="${oi}">${esc(o[0].split(' + ')[0])}</button>`)).join('')}</div></div>
   <div class="grid">${MEALS.map(m=>`<div class="card"><h3>${m}</h3>${items(m).length?items(m).map(it=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(it.name)}<br><span class="mute">${esc(it.kcal||0)} קל׳ · ${esc(it.prot||0)} ג׳ חלבון</span></span><button class="ghost" style="padding:0;width:44px;flex:none" data-act="delitem" data-i="${it.i}" aria-label="מחיקה">✕</button></div>`).join(''):'<p class="mute" style="margin:0">עוד לא נרשם</p>'}</div>`).join('')}</div>
@@ -330,6 +332,11 @@ function rLog(){
   <div class="card"><label class="row" style="font-weight:700"><input type="checkbox" id="l-dessert" data-field="dessert" style="width:24px;min-height:24px"${x.dessert?' checked':''}> היום היה הקינוח השבועי 🍰</label>
    <label style="display:grid;gap:4px;margin-top:10px;font-weight:700">הערות (תחושה, רעב, אנרגיה)<textarea id="l-note" rows="3" data-field="note">${esc(x.note)}</textarea></label></div>`;
 }
+let RECENT=[];
+function recentHTML(){const c={};for(let i=1;i<=30;i++){const x=S.days[add(cur,-i)];(x&&x.items||[]).forEach(it=>{if(it.dessert)return;const k=it.name;c[k]=c[k]||{...it,n:0};c[k].n++})}
+  RECENT=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,8);const y=S.days[add(cur,-1)];const hasY=y&&y.items&&y.items.length;
+  if(!RECENT.length&&!hasY)return'';
+  return `<p class="mute" style="margin:12px 0 6px">האחרונים שלך:</p><div class="row">${RECENT.map((r,i)=>`<button class="ghost" style="min-height:38px;font-size:14px;font-weight:500;border-color:var(--coral)" data-act="recent" data-i="${i}">${esc(r.name)}</button>`).join('')}${hasY?'<button class="ghost" style="min-height:38px;font-size:14px" data-act="copyy">📋 להעתיק את האוכל של אתמול</button>':''}</div>`}
 function guessMeal(){const h=new Date().getHours();return h<11?'בוקר':h<16?'צהריים':h<21?'ערב':'נשנושים'}
 
 function rTrain(){
@@ -346,12 +353,27 @@ function rTrain(){
    <p style="margin:8px 0">${esc(l.plan?l.ptitle:(l.title||TYPES[l.type]||'אימון'))}</p>
    ${l.done&&(l.dist||l.min)?`<p class="mute" style="margin:0 0 8px">${l.dist?esc(l.dist)+' ק״מ · ':''}${l.min?esc(fmtTime(l.min))+' · ':''}${l.dist&&l.min?'קצב '+esc(pace(l.min,l.dist))+' · ':''}${l.hr?'דופק '+esc(l.hr)+' · ':''}${l.rpe?'מאמץ '+esc(l.rpe)+'/10':''}${l.src==='garmin'?' · מגרמין':''}</p>`:''}
    <div class="row">${l.done?'':`<button class="primary" data-act="quickdone" data-id="${esc(l.id)}">✓ בוצע</button>`}<button class="ghost" data-act="workout" data-id="${esc(l.id)}">${l.done?'עריכה':'רישום פרטים'}</button></div></div>`).join('')}
+  ${raceCard()}
   <div class="row"><button class="ghost" data-act="newworkout">+ אימון נוסף</button><button class="ghost" data-act="garmin">⌚ ייבוא מגרמין (CSV)</button></div>
   <details class="card" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer;min-height:32px">איך מייבאים מהשעון ומה הדופק שלי?</summary>
    <ol style="padding-inline-start:20px"><li>נכנסים ל־Garmin Connect באתר (במחשב), ל"פעילויות" ← "כל הפעילויות".</li><li>לוחצים "ייצוא CSV" בפינה העליונה.</li><li>כאן לוחצים "ייבוא מגרמין" ובוחרים את הקובץ. ריצות וקרוספיט נכנסים לאימון המתוכנן באותו יום, וכל השאר נרשם כאימון נוסף.</li></ol>
    <p class="mute">דופק לריצה קלה: עד בערך ${easy} פעימות. דופק מקסימלי משוער: ${maxHR}. זה רק אומדן לפי גיל, ואזורי הדופק בשעון מדויקים יותר.</p></details>`;
 }
 
+function predict(){const t=today();let best=null;for(const l of allLogs()){if(!l.done||!(+l.dist>=3)||!(+l.min>0)||diff(l.date,t)>60||l.type==='int')continue;const p=+l.min*Math.pow(10/ +l.dist,1.06);if(!best||p<best.t)best={t:p,from:l}}return best}
+function raceCard(){const pr=predict(),g=parseTime(set().goalTime||''),s=set();
+  return `<div class="card"><h2>יום המירוץ</h2>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div><div class="big">${pr?esc(fmtTime(pr.t)):'–'}</div><span class="mute">${pr?'תחזית ל־10 ק״מ, לפי הריצה מ־'+esc(fd(pr.from.date)):'תחזית תופיע אחרי ריצה של 3 ק״מ ומעלה'}</span></div>
+    <div><div class="big">${pr?esc(pace(pr.t,10)):'–'}</div><span class="mute">קצב צפוי לק״מ</span></div>
+   </div>
+   <form class="row" data-form="goal" style="margin-top:12px"><input id="g-time" inputmode="numeric" placeholder="זמן יעד, למשל 55:00" value="${esc(s.goalTime||'')}" aria-label="זמן יעד ל-10 ק״מ"><button class="primary">חישוב קצב</button></form>
+   ${g?`<p style="margin:10px 0 0">ליעד ${esc(fmtTime(g))}: קצב <b>${esc(pace(g,10))}</b> לק״מ · מעבר ב־5 ק״מ: <b>${esc(fmtTime(g/2))}</b>. בקילומטר הראשון רצים 5–10 שניות לאט יותר מהקצב.</p>`:''}
+   <details style="margin-top:12px"><summary style="font-weight:700;cursor:pointer;min-height:32px">רשימת בדיקה ליום המירוץ</summary><ul style="padding-inline-start:20px;margin:6px 0 0">
+    <li>יומיים לפני: יותר פחמימות (אורז, פסטה, לחם), בלי מזון חדש.</li><li>ערב לפני: מכינים בגדים, מספר חזה וסיכות, נעליים מוכרות, שעון טעון.</li><li>בוקר: ארוחה קלה 2–3 שעות לפני (לחם עם דבש, בננה), כוס מים, קפה כרגיל.</li><li>חימום: 10 דק׳ ריצה קלה ו־3 האצות קצרות.</li><li>בזינוק: לא להיסחף עם הקהל. הקילומטר הראשון הכי לאט.</li><li>אחרי: מים, חלבון ופחמימה תוך שעה, והליכה קלה.</li></ul></details></div>`}
+function badges(){const s=set(),w=weights(),lost=w.length?s.startW-curW():0,L=allLogs().filter(l=>l.done),runs=L.filter(l=>+l.dist>0),maxRun=Math.max(0,...runs.map(l=>+l.dist));
+  let perfect=false;for(let i=0;i<10&&!perfect;i++){const a=add(START,i*7),b=add(a,6);if(b>today())break;const pl=PLAN.filter(p=>p.date>=a&&p.date<=b&&p.type!=='rest');perfect=pl.length&&pl.every(p=>S.logs[p.id]&&S.logs[p.id].done)}
+  return[['⚖️','שקילה ראשונה',w.length>0],['🏃','ריצה ראשונה',runs.length>0],['5️⃣','5 ק״מ ברצף',maxRun>=5],['🔟','10 ק״מ ברצף',maxRun>=10],['💪','10 אימונים',L.length>=10],['🏅','25 אימונים',L.length>=25],['✅','שבוע מושלם',!!perfect],['🔥','7 ימי רישום ברצף',streak()>=7],['📉','2 ק״ג ירדו',lost>=2],['📉','5 ק״ג ירדו',lost>=5],['🎯','10 ק״ג ירדו',lost>=10],['🏆','הגעת ליעד',w.length>0&&curW()<=s.goalW],['🏁','סיימת את המירוץ',L.some(l=>l.type==='race')]]}
 function rProgress(){
   const s=set(),w=curW(),tr=trend(),t=today();
   const lost=s.startW-w;let proj='';
@@ -364,14 +386,17 @@ function rProgress(){
    <div class="card"><div class="big">${lost>=0?'−':'+'}${Math.abs(r1(lost)).toFixed(1)}</div><span class="mute">ק״ג מההתחלה</span></div>
    <div class="card"><div class="big">${tr?(tr.perWeek>0?'+':'')+tr.perWeek.toFixed(2):'–'}</div><span class="mute">ק״ג בשבוע (מגמה 4 שבועות)</span></div>
    <div class="card"><div class="big" style="font-size:26px">${esc(proj||'–')}</div><span class="mute">מתי מגיעים ליעד, בקצב הנוכחי</span></div>
+   <div class="card"><div class="big">${waistTxt()}</div><span class="mute">ס״מ במותניים מההתחלה</span></div>
    <div class="card"><div class="big">${k7.length?Math.round(k7.reduce((a,b)=>a+b)/k7.length):'–'}</div><span class="mute">קלוריות ביום, ממוצע 7 ימים</span></div>
   </div>
   <div class="card"><h2>המשקל שלך</h2><svg id="chart" width="100%" height="260" role="img" aria-label="גרף משקל"></svg><p class="mute" style="margin:6px 0 0">נקודות = שקילות · קו כתום = ממוצע נע של 7 ימים · קו מקווקו = היעד. ${tr&&tr.perWeek<-1?'קצב של יותר מקילו בשבוע הוא מהיר מדי לשריר ולריצה. כדאי להוסיף קצת אוכל.':'הקצב הבריא הוא רבע עד חצי קילו בשבוע.'}</p></div>
   ${!sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">כדי לקבל סיכום שבועי חכם, מוסיפים מפתח Gemini חינמי בהגדרות.</p><button class="ghost" data-act="settings">⚙ הוספת מפתח</button></div>`:''}${sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">הבינה המלאכותית קוראת את השבוע האחרון (משקל, אוכל, אימונים) ונותן משוב קצר.</p><button class="primary" data-act="coach">✨ סיכום שבועי</button><div id="coach" style="white-space:pre-wrap;margin-top:12px"></div></div>`:''}
+  <div class="card"><h2>הישגים</h2><div class="row">${badges().map(([i,t,ok])=>`<span class="chip" style="padding:6px 12px;font-size:14px;${ok?'background:var(--coral2);color:var(--ink)':'background:transparent;border:1.5px dashed var(--line);color:var(--mute)'}">${i} ${esc(t)}</span>`).join('')}</div><p class="mute" style="margin:8px 0 0">${badges().filter(b=>b[2]).length} מתוך ${badges().length} הושגו</p></div>
   <div class="card"><h2>שבוע אחרי שבוע</h2><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>${['שבוע','מתחיל','משקל ממוצע','שינוי','ק״מ','אימונים','קלוריות'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid var(--line);white-space:nowrap">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td style="padding:6px;border-bottom:1px solid var(--line);white-space:nowrap${i===3&&String(c).startsWith('-')?';color:var(--ok);font-weight:700':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(coachText)$('#coach').textContent=coachText;
   drawChart();
 }
+function waistTxt(){const w=Object.keys(S.days).filter(d=>num(S.days[d].waist)).sort();if(w.length<1)return'–';if(w.length<2)return String(num(S.days[w[0]].waist));const dlt=num(S.days[w[w.length-1]].waist)-num(S.days[w[0]].waist);return (dlt>0?'+':dlt<0?'−':'')+Math.abs(r1(dlt))}
 function drawChart(){const svg=$('#chart');if(!svg)return;const W=svg.clientWidth||600,H=260,P={l:40,r:16,t:14,b:28};const s=set();const pts=weights();
   const days=Math.max(28,pts.length?diff(START,pts[pts.length-1][0])+7:28);
   const vals=pts.map(p=>p[1]).concat([s.goalW,s.startW]);let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
@@ -417,7 +442,7 @@ function workoutDlg(id,dateForNew){
   df.querySelectorAll('#wd-time,#wd-dist').forEach(e=>e.addEventListener('input',up));up();
 }
 function settingsDlg(){const s=set();
-  openDlg(`<h2>הגדרות <small class="mute" style="font-weight:500">גרסה 1.3</small></h2>
+  openDlg(`<h2>הגדרות <small class="mute" style="font-weight:500">גרסה 1.4</small></h2>
    <div class="two"><label>גיל<input id="s-age" type="number" value="${esc(s.age)}"></label><label>גובה (ס״מ)<input id="s-height" type="number" value="${esc(s.height)}"></label></div>
    <div class="two"><label>משקל התחלתי<input id="s-startW" type="number" step="0.1" value="${esc(s.startW)}"></label><label>יעד משקל<input id="s-goalW" type="number" step="0.1" value="${esc(s.goalW)}"></label></div>
    <div class="two"><label>תאריך המירוץ<input id="s-raceDate" type="date" value="${esc(s.raceDate)}"></label><label>יעד מים (מ״ל)<input id="s-water" type="number" step="250" value="${esc(s.water)}"></label></div>
@@ -446,6 +471,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='week'){wk=+b.dataset.v;render()}
   else if(a==='day'){cur=add(cur,+b.dataset.v);render()}
   else if(a==='preset')addPreset(+b.dataset.g,+b.dataset.o,b.dataset.today?today():(tab==='log'?cur:today()));
+  else if(a==='recent'){const r=RECENT[+b.dataset.i];if(r){setDay(cur,x=>{x.items=[...x.items,{meal:r.meal||guessMeal(),name:r.name,kcal:r.kcal||0,prot:r.prot||0}]});toast('נוסף: '+r.name)}}
+  else if(a==='copyy'){const y=getDay(add(cur,-1));const its=y.items.filter(it=>!it.dessert);if(its.length){setDay(cur,x=>{x.items=[...x.items,...its.map(it=>({...it}))]});toast('הועתקו '+its.length+' פריטים מאתמול')}}
   else if(a==='delitem'){const i=+b.dataset.i;setDay(cur,x=>{const gone=x.items[i];x.items=x.items.filter((_,j)=>j!==i);if(gone&&gone.dessert)x.dessert=x.items.some(it=>it.dessert)})}
   else if(a==='garmin'){if(canEdit())$('#f-garmin').click()}
   else if(a==='export')exportData();
@@ -457,6 +484,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 });
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
   if(f.dataset.form==='weigh'){const v=num($('#t-w').value);if(!v||v<30||v>250){toast('מה המשקל? למשל 89.6');return}setDay(today(),x=>{x.w=v});toast('נרשם ✓')}
+  if(f.dataset.form==='goal'){const v=$('#g-time').value.trim();const t=parseTime(v);if(!t||t<25||t>150){toast('כתוב זמן כמו 55:00');return}setSettings({goalTime:fmtTime(t)});toast('יעד נשמר: '+fmtTime(t))}
   if(f.dataset.form==='additem'){const name=$('#a-name').value.trim();if(!name)return;const it={meal:$('#a-meal').value,name,kcal:num($('#a-kcal').value)||0,prot:num($('#a-prot').value)||0};setDay(cur,x=>{x.items=[...x.items,it]});toast('נוסף ✓')}
 });
 document.addEventListener('change',e=>{const el=e.target;const f=el.dataset&&el.dataset.field;if(!f||!el.closest('#v-log'))return;
