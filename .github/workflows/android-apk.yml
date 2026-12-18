@@ -33,7 +33,7 @@ jobs:
         working-directory: build
         run: |
           npm init -y
-          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest @capacitor/filesystem@latest @capacitor/share@latest
           npx cap init "10 ק״מ" com.shayfass.run10k --web-dir www
           npx cap add android
           npx cap sync android

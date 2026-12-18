@@ -235,7 +235,8 @@ function setSettings(o){if(!canEdit())return;S.settings={...S.settings,...o};sav
 function setSync(t){$('#sync').textContent=t}
 
 /* ---------- טעינה ---------- */
-function goLocal(why){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if(mode!=='loading')return;try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S={settings:{...DEF,...o.settings},days:o.days||{},logs:o.logs||{}}}}catch(e){}
+function backupReminder(){try{const l=localStorage.getItem('run10k-lastbackup');const has=Object.keys(S.days).length>2;if(has&&(!l||diff(l,today())>=7))setTimeout(()=>toast('עבר שבוע מהגיבוי האחרון: ⚙ ← גיבוי ל־Google Drive'),2500)}catch(e){}}
+function goLocal(why){setTimeout(backupReminder,0);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if(mode!=='loading')return;try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S={settings:{...DEF,...o.settings},days:o.days||{},logs:o.logs||{}}}}catch(e){}
   mode='local';setSync('הנתונים נשמרים במכשיר הזה · כדאי לגבות פעם בשבוע (⚙)');render()}
 function pendingFor(kind,o){for(const e of Object.values(q))if(e.kind===kind&&e.data!=null){if(e.data.__del)delete o[e.id];else o[e.id]=e.data}return o}
 function subscribe(){
@@ -319,7 +320,7 @@ function rLog(){
    <form data-form="additem" style="display:grid;gap:10px">
     <div class="two"><select id="a-meal" aria-label="ארוחה">${MEALS.map(m=>`<option${m===guessMeal()?' selected':''}>${m}</option>`).join('')}</select><input id="a-name" placeholder="מה אכלת?" aria-label="מה אכלת" required></div>
     <div class="two"><input id="a-kcal" type="number" inputmode="numeric" placeholder="קלוריות" aria-label="קלוריות"><input id="a-prot" type="number" inputmode="numeric" placeholder="חלבון (ג׳)" aria-label="חלבון בגרמים"></div>
-    <div class="row">${sample?'<button type="button" class="ghost" data-act="estimate">✨ הערכת קלוריות</button>':''}<button class="primary">הוספה</button></div>
+    <div class="row">${sample?'<button type="button" class="ghost" data-act="estimate">✨ הערכת קלוריות</button>':'<button type="button" class="ghost" data-act="settings">✨ להפעלת הערכת קלוריות</button>'}<button class="primary">הוספה</button></div>
     <p class="mute" id="a-note" style="margin:0"></p>
    </form>
    <p class="mute" style="margin:12px 0 6px">הוספה מהירה מהתפריט:</p>
@@ -366,7 +367,7 @@ function rProgress(){
    <div class="card"><div class="big">${k7.length?Math.round(k7.reduce((a,b)=>a+b)/k7.length):'–'}</div><span class="mute">קלוריות ביום, ממוצע 7 ימים</span></div>
   </div>
   <div class="card"><h2>המשקל שלך</h2><svg id="chart" width="100%" height="260" role="img" aria-label="גרף משקל"></svg><p class="mute" style="margin:6px 0 0">נקודות = שקילות · קו כתום = ממוצע נע של 7 ימים · קו מקווקו = היעד. ${tr&&tr.perWeek<-1?'קצב של יותר מקילו בשבוע הוא מהיר מדי לשריר ולריצה. כדאי להוסיף קצת אוכל.':'הקצב הבריא הוא רבע עד חצי קילו בשבוע.'}</p></div>
-  ${sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">Claude קורא את השבוע האחרון (משקל, אוכל, אימונים) ונותן משוב קצר.</p><button class="primary" data-act="coach">✨ סיכום שבועי</button><div id="coach" style="white-space:pre-wrap;margin-top:12px"></div></div>`:''}
+  ${!sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">כדי לקבל סיכום שבועי חכם, מוסיפים מפתח Gemini חינמי בהגדרות.</p><button class="ghost" data-act="settings">⚙ הוספת מפתח</button></div>`:''}${sample?`<div class="card"><h2>המאמן שלך</h2><p class="mute">הבינה המלאכותית קוראת את השבוע האחרון (משקל, אוכל, אימונים) ונותן משוב קצר.</p><button class="primary" data-act="coach">✨ סיכום שבועי</button><div id="coach" style="white-space:pre-wrap;margin-top:12px"></div></div>`:''}
   <div class="card"><h2>שבוע אחרי שבוע</h2><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr>${['שבוע','מתחיל','משקל ממוצע','שינוי','ק״מ','אימונים','קלוריות'].map(h=>`<th style="text-align:start;padding:6px;border-bottom:2px solid var(--line);white-space:nowrap">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td style="padding:6px;border-bottom:1px solid var(--line);white-space:nowrap${i===3&&String(c).startsWith('-')?';color:var(--ok);font-weight:700':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(coachText)$('#coach').textContent=coachText;
   drawChart();
@@ -420,13 +421,15 @@ function settingsDlg(){const s=set();
    <div class="two"><label>גיל<input id="s-age" type="number" value="${esc(s.age)}"></label><label>גובה (ס״מ)<input id="s-height" type="number" value="${esc(s.height)}"></label></div>
    <div class="two"><label>משקל התחלתי<input id="s-startW" type="number" step="0.1" value="${esc(s.startW)}"></label><label>יעד משקל<input id="s-goalW" type="number" step="0.1" value="${esc(s.goalW)}"></label></div>
    <div class="two"><label>תאריך המירוץ<input id="s-raceDate" type="date" value="${esc(s.raceDate)}"></label><label>יעד מים (מ״ל)<input id="s-water" type="number" step="250" value="${esc(s.water)}"></label></div>
+   <label>מפתח Gemini (חינמי) – להערכת קלוריות ולמאמן<input id="s-key" type="password" autocomplete="off" placeholder="AIza…" value="${esc(getKey())}"></label>
+   <p class="mute" style="margin:0">מקבלים מפתח ב־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key. המפתח נשמר רק במכשיר ולא נכנס לגיבוי. בשכבה החינמית Google עשויה להשתמש בתוכן הבקשות לשיפור המוצרים שלה.</p>
    <p class="mute" style="margin:0">יעד קלוריות היום: ${target(today())} (מתעדכן לפי המשקל האחרון) · חלבון: ${protTarget()} ג׳</p>
    <div class="row"><button class="primary" value="save">שמירה</button><button class="ghost" value="cancel">סגירה</button></div>
    <hr style="border:0;border-top:1px solid var(--line);width:100%">
    <h3>גיבוי והתקנה</h3>
-   <div class="row"><button type="button" class="ghost" data-act="export">⬇ גיבוי לקובץ</button><button type="button" class="ghost" data-act="import">⬆ שחזור מקובץ</button><span id="inst"></span></div>
+   <div class="row"><button type="button" class="primary" data-act="drive">☁ גיבוי ל־Google Drive</button><button type="button" class="ghost" data-act="export">⬇ גיבוי לקובץ</button><button type="button" class="ghost" data-act="import">⬆ שחזור מקובץ</button><span id="inst"></span></div>
    <p class="mute" style="margin:0">הנתונים נשמרים רק במכשיר הזה. מחיקת נתוני הדפדפן או הסרת האפליקציה מוחקות אותם, אז כדאי לגבות לקובץ פעם בשבוע.</p>`,
-  ()=>{const o={};['age','height','startW','goalW','water'].forEach(k=>{const v=num($('#s-'+k).value);if(v)o[k]=v});o.raceDate=$('#s-raceDate').value||s.raceDate;setSettings(o);toast('ההגדרות נשמרו')});
+  ()=>{const o={};['age','height','startW','goalW','water'].forEach(k=>{const v=num($('#s-'+k).value);if(v)o[k]=v});o.raceDate=$('#s-raceDate').value||s.raceDate;try{const k=$('#s-key').value.trim();k?localStorage.setItem(KEY,k):localStorage.removeItem(KEY)}catch(e){}setAI();setSettings(o);toast('ההגדרות נשמרו')});
   if(installEvt)$('#inst').innerHTML='<button type="button" class="ghost" data-act="install">📲 התקנה במכשיר</button>';
 }
 
@@ -446,6 +449,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='delitem'){const i=+b.dataset.i;setDay(cur,x=>{const gone=x.items[i];x.items=x.items.filter((_,j)=>j!==i);if(gone&&gone.dessert)x.dessert=x.items.some(it=>it.dessert)})}
   else if(a==='garmin'){if(canEdit())$('#f-garmin').click()}
   else if(a==='export')exportData();
+  else if(a==='drive')shareBackup();
   else if(a==='import'){if(canEdit())$('#f-backup').click()}
   else if(a==='install'){if(installEvt){installEvt.prompt();installEvt=null;dlg.close()}}
   else if(a==='estimate')estimate(b);
@@ -461,13 +465,13 @@ document.addEventListener('change',e=>{const el=e.target;const f=el.dataset&&el.
 async function estimate(b){const name=$('#a-name').value.trim();if(!name){toast('קודם כותבים מה אכלת');return}b.disabled=true;b.textContent='מעריך…';
   try{const r=await sample.json(`Estimate calories and protein for this food or meal, as typically served in Israel: "${name}". Reply with JSON only: {"kcal": number, "protein": number, "note": "one short sentence in Hebrew about the portion you assumed"}`,{modelTier:'quick'});
     if(r&&isFinite(r.kcal)){$('#a-kcal').value=Math.round(r.kcal);$('#a-prot').value=Math.round(r.protein||0);$('#a-note').textContent=String(r.note||'');}}
-  catch(err){toast(err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה עוד דקה':'לא הצלחתי להעריך כרגע')}
+  catch(err){toast(err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה עוד דקה':err&&err.code==='bad_key'?'מפתח Gemini לא תקין – בדוק בהגדרות':'לא הצלחתי להעריך כרגע (צריך אינטרנט)')}
   b.disabled=false;b.textContent='✨ הערכת קלוריות'}
 async function coach(b){const t=today(),s=set();const lines=[];for(let i=6;i>=0;i--){const d=add(t,-i),x=getDay(d);lines.push(`${d}: weight ${x.w??'-'}, kcal ${dayKcal(x)} (target ${target(d)}), protein ${dayProt(x)}g, water ${x.water}ml, coffee ${x.coffee}, petit-beurre ${x.pb}, sleep ${x.sleep??'-'}, dessert ${x.dessert?'yes':'no'}`)}
   const L=allLogs().filter(l=>l.date>add(t,-7)&&l.date<=t).map(l=>`${l.date}: ${l.plan?l.ptitle:(l.title||l.type)} | done ${l.done?'yes':'no'}${l.dist?' | '+l.dist+'km':''}${l.min?' | '+Math.round(l.min)+'min':''}${l.hr?' | HR '+l.hr:''}${l.rpe?' | RPE '+l.rpe:''}`);
   b.disabled=true;const out=$('#coach');out.textContent='חושב…';
   try{const r=await sample(`You are a friendly running and nutrition coach. Write in Hebrew, short (max ~120 words), concrete, encouraging, no medical claims. The athlete: age ${s.age}, height ${s.height}cm, started at ${s.startW}kg, goal ${s.goalW}kg over a year, training for a 10km race on ${s.raceDate}, CrossFit Tue+Fri, runs Wed+Sat. Weekly sweet treat is allowed. Last 7 days:\n${lines.join('\n')}\nWorkouts:\n${L.join('\n')||'none logged'}\nGive: one line on what went well, one line on what to improve, and 2 specific actions for next week. Plain text, no markdown.`,{modelTier:'default',onText:({text})=>{out.textContent=text}});coachText=r.text;out.textContent=r.text}
-  catch(err){out.textContent=err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה שוב עוד מעט.':'לא הצלחתי לקבל משוב כרגע.'}b.disabled=false}
+  catch(err){out.textContent=err&&err.code==='rate_limited'?'יותר מדי בקשות, נסה שוב עוד מעט.':err&&err.code==='bad_key'?'מפתח Gemini לא תקין – בדוק בהגדרות.':'לא הצלחתי לקבל משוב כרגע (צריך אינטרנט).'}b.disabled=false}
 
 /* ---------- ייבוא מגרמין ---------- */
 function csv(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
@@ -490,7 +494,14 @@ $('#f-garmin').addEventListener('change',async e=>{const file=e.target.files[0];
   render();toast(n?`יובאו ${n} פעילויות (${m} שובצו בתוכנית)`:'לא נמצאו פעילויות בקובץ')});
 
 /* ---------- גיבוי ---------- */
-async function exportData(){const data=JSON.stringify({v:1,exported:new Date().toISOString(),...S},null,1);const fn='run10k-backup-'+today()+'.json';
+function backupJSON(){return JSON.stringify({v:1,exported:new Date().toISOString(),...S},null,1)}
+function markBackup(){try{localStorage.setItem('run10k-lastbackup',today())}catch(e){}}
+async function shareBackup(){const data=backupJSON(),fn='run10k-backup-'+today()+'.json';
+  const P=window.Capacitor?.Plugins;
+  if(P?.Filesystem&&P?.Share){try{const w=await P.Filesystem.writeFile({path:fn,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'גיבוי 10 ק״מ',url:w.uri,dialogTitle:'בחר Google Drive'});markBackup();return}catch(e){if(String(e&&e.message||e).includes('cancel'))return}}
+  try{const f=new File([data],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'גיבוי 10 ק״מ'});markBackup();toast('בחר Drive ושמור – והגיבוי בענן');return}}catch(e){if(e&&e.name==='AbortError')return}
+  toast('השיתוף לא זמין כאן – מוריד קובץ במקום');exportData()}
+async function exportData(){markBackup();const data=JSON.stringify({v:1,exported:new Date().toISOString(),...S},null,1);const fn='run10k-backup-'+today()+'.json';
   if(window.Capacitor){try{await navigator.clipboard.writeText(data);toast('הגיבוי הועתק. הדבק אותו בהודעה לעצמך או בפתק');return}catch(e){}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('הגיבוי ירד לתיקיית ההורדות');return}catch(e){}
   try{await navigator.clipboard.writeText(data);toast('הגיבוי הועתק ללוח')}catch(e){toast('לא הצלחתי לשמור קובץ')}}
@@ -500,6 +511,23 @@ $('#f-backup').addEventListener('change',async e=>{const file=e.target.files[0];
     for(const[d,x]of Object.entries(o.days||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;S.days[d]=x;save('days',d,x)}
     for(const[id,l]of Object.entries(o.logs||{})){if(!/^[\w.~:@+-]{1,100}$/.test(id))continue;S.logs[id]=l;save('logs',id,l)}
     dlg.close();render();toast('השחזור הושלם')}catch(err){toast('זה לא קובץ גיבוי תקין')}});
+
+/* ---------- בינה מלאכותית: Gemini עם מפתח אישי ---------- */
+const KEY='run10k-gemini';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return''}};
+const MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
+async function gemCall(prompt,json){const key=getKey();if(!key)throw{code:'not_granted'};let last;
+  for(const m of MODELS){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
+    if(r.status===404){last={code:'no_model'};continue}
+    if(r.status===429)throw{code:'rate_limited'};
+    if(r.status===400||r.status===403)throw{code:'bad_key'};
+    if(!r.ok)throw{code:'unavailable'};
+    const d=await r.json();return (d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
+  throw last||{code:'unavailable'}}
+const gem=async(prompt,opts)=>{const text=await gemCall(prompt,false);opts?.onText?.({text});return{text}};
+gem.json=async prompt=>{const t=await gemCall(prompt,true);return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim())};
+function setAI(){sample=getKey()?gem:null}
+setAI();
 
 /* ---------- התקנה ועבודה בלי רשת ---------- */
 let installEvt=null;
